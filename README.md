@@ -1,13 +1,10 @@
 # k-nearestNeighbours
 # kNN Job Recommender: Term Paper Code
 
-> **Template note:** Everything in `<ANGLE BRACKETS>` or marked **TODO** is a placeholder.
-> Replace it once the code and data exist, and delete this note before submitting.
-
-Code for the term paper **"<PAPER TITLE>"** in the course *Understanding Data vs. Machine Training*
+Code for the term paper **"kNN Job recommender"** in the course *Understanding Data vs. Machine Training*
 (CHAI Institute, University of Hamburg, Winter Term 2026/27).
 
-**Author:** <YOUR NAME> (Student ID: <STUDENT ID>)
+**Author:** Zhibek Zhyrgalbek kyzy
 
 ---
 
@@ -158,9 +155,7 @@ TODO: fill in once the outputs exist.
 
 ## 8. Use of generative AI
 
-TODO: describe honestly which AI tools were used and for what (for example, drafting this
-README template, explaining concepts, debugging code). This must match the
-*Declaration of Generative AI Usage* section in the paper.
+TODO: Declaration of Generative AI Usage* section in the paper.
 
 ---
 
