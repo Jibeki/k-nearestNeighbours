@@ -1,3 +1,4 @@
 data/*.csv
 notes.md
 .venv
+STEPS.md
