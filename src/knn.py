@@ -4,3 +4,4 @@
 #then recommends what that group liked.
 #new user needs few reactions.
 
+#kNN algorithm

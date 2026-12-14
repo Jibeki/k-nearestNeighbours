@@ -1,10 +1,6 @@
 import pandas as pd
 import numpy as np
 
-#datasets are loaded to what?
-events = pd.read_csv("data/dataset_event_based.csv")
-users = pd.read_csv("data/dataset_user_based.csv")
-
 #investigating the dataset#
 def summarize_events(dataset: pd.DataFrame) -> None:
     print(f"Summarizing Dataset: events")
@@ -44,10 +40,3 @@ def clean_events(dataset: pd.DataFrame) -> pd.DataFrame:
     removed: int = rows_before - len(cleaned)
     print(f"remove {removed} repeated reactions ({removed/rows_before:.2%})")
     return cleaned
-
-summarize_events(events)
-summarize_users(users)
-
-events_clean: pd.DataFrame = clean_events(events)
-print(f"users: {events_clean['userId'].nunique()} vs {users.shape[0]}")
-print(f"jobs:  {events_clean['jobName'].nunique()} vs {users.shape[1] - 1}")
