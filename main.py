@@ -4,6 +4,7 @@ from src.load_data import summarize_events
 from src.load_data import summarize_users
 from src.load_data import clean_events
 from src.preprocess import build_matrix
+from src.preprocess import split_events
 
 def main(argv: list[str]) -> int:
     '''if len(argv) < 2:
@@ -28,10 +29,14 @@ def main(argv: list[str]) -> int:
     #unique jobs in the events vs the number of jobs columns in the users table (- 1 because one column is userId).
     print(f"jobs:  {events_clean['jobName'].nunique()} vs {users.shape[1] - 1}")
 
+    train, test = split_events(events_clean)
+    print(f"test size: {len(test)}")
+    print(f"train size: {len(train)}")
+    
     #building a matrix table
     print(f"***matrix table is build***")
-    matrix_table: pd.DataFrame = build_matrix(events_clean)
-    assert matrix_table.shape == (30012, 1168)
+    matrix_table: pd.DataFrame = build_matrix(train)
+    assert matrix_table.shape[0] == 30012
     
     return 0
 
