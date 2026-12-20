@@ -3,7 +3,7 @@ import numpy as np
 
 #investigating the dataset#
 def summarize_events(dataset: pd.DataFrame) -> None:
-    print(f"Summarizing Dataset: events")
+    print("Summarizing Dataset: events")
     print(f"rows and columns: {dataset.shape}")
     print(f"column types: \n{dataset.dtypes}")
     print(f"missing values(sum): {dataset.isna().sum().sum()}\n")
@@ -19,15 +19,15 @@ def summarize_events(dataset: pd.DataFrame) -> None:
     print(f"the summary is completed.\n")
     
 def summarize_users(dataset: pd.DataFrame) -> None:
-    print(f"Summarizing Dataset: users")
+    print("Summarizing Dataset: users")
     print(f"rows and columns: {dataset.shape}")
-    print(f"column types: \n{dataset.dtypes}")
+    print(f"column types: \n{dataset.dtypes.values_counts()}")
     print(f"missing values(sum): {dataset.isna().sum().sum()}\n")
     print(f"missing values(%): {dataset.isna().sum().sum()/dataset.size:.2%}")
     print(f"duplicates: {dataset.duplicated().sum()}")
     print(f"head of the dataset: \n{dataset.head(3)}")
 
-#clean: 
+#clean: only removing duplicates here
 def clean_events(dataset: pd.DataFrame) -> pd.DataFrame:
     ''' remove repeated reactions: keep user's latest reaction
         per job'''

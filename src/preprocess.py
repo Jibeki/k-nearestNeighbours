@@ -1,7 +1,6 @@
 import pandas as pd
 
 #creating a matrix table
-#kNN = distances between vectors
 '''users must be vectors, and all users together form the matrix. The pivot is just the reshaping step that gets you there.'''
 '''turn the long events tbale into a user X job matrix(1/0/NaN)'''
 

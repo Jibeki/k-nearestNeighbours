@@ -1,53 +1,48 @@
 import sys
 import pandas as pd
-from src.load_data import summarize_events
-from src.load_data import summarize_users
-from src.load_data import clean_events
+from src.summarize_data import summarize_events
+from src.summarize_data import summarize_users
+from src.summarize_data import clean_events
 from src.preprocess import build_matrix
 from src.preprocess import split_events, remove_nan
-from src.knn import find_neighbours
+from src.knn import find_neighbours, rank_jobs, recommender
+from src.prepare_data import prepare_data
+
+K_NEIGHBORS: int = 5
 
 def main(argv: list[str]) -> int:
-    '''if len(argv) < 2:
-        print(f"usage: {argv[0]} <file>", file=sys.stderr)
-        return 1'''
-    #loading data:
+    if len(argv) != 3:
+        print("Number of arguments are not correct", file=sys.stderr)
+        return 1
+    top_jobs: int
+    user: str = argv[1]
+
     try:
-        events = pd.read_csv("data/dataset_event_based.csv")
-        users = pd.read_csv("data/dataset_user_based.csv")
-    except FileNotFoundError:
-        print(f"dataset not found or loaded.", file=sys.stderr)
+        top_jobs = int(argv[2])
+    except ValueError:
+        print("The second argument is not a number", file=sys.stderr)
+        return 1
+    if top_jobs <= 0:
+        print("the number should be greater than 0", file=sys.stderr)
         return 1
     
-    #summarize:
-    #summarize_events(events)
-    #summarize_users(users)
-    events_clean: pd.DataFrame = clean_events(events)
+    #load → clean → split → build matrix → recode.
+    matrix_table: pd.DataFrame
+    recoded: pd.DataFrame
+    try:
+        matrix_table, recoded = prepare_data()
+    except FileNotFoundError:
+        print("Problem in preparing data", file=sys.stderr)
+        return 1
+    if user not in recoded.index:
+        print(f"User {user} not found", file=sys.stderr)
+        return 1
 
-    #cross-check: both files describe the same users and jobs
-    #unique users in the ebents vs the number of rows in the user's table
-    #print(f"users: {events_clean['userId'].nunique()} vs {users.shape[0]}")
-    #unique jobs in the events vs the number of jobs columns in the users table (- 1 because one column is userId).
-    #print(f"jobs:  {events_clean['jobName'].nunique()} vs {users.shape[1] - 1}")
-
-    train, test = split_events(events_clean)
-    #print(f"test size: {len(test)}")
-    #print(f"train size: {len(train)}")
-    
-    #building a matrix table
-    print(f"***matrix table is build***")
-    matrix_table: pd.DataFrame = build_matrix(train)
-    recorded = remove_nan(matrix_table)
-    print(f"NaN removed")
-    #print(f"data type userid: {matrix_table.index.dtype}")
-    #print(matrix_table.index[:5])
-    find_neighbours("u10", recorded, 5)
-
-    #assert matrix_table.shape[0] == 30012
-    #recorded = remove_nan(matrix_table)
-    
+    jobs_to_recommend: list = recommender(user, K_NEIGHBORS, recoded, matrix_table, top_jobs)
+    print(f"Jobs recommended for {user}:\n")
+    for n, job in enumerate(jobs_to_recommend, start=1):
+        print(f"{n}.{job}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
