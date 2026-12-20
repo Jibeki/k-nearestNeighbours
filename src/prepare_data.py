@@ -24,4 +24,4 @@ def prepare_data() -> tuple:
     recoded: pd.DataFrame = remove_nan(matrix_table)
     print("NaN removed from matrix_table")
 
-    return matrix_table, recoded
+    return matrix_table, recoded, test
