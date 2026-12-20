@@ -7,34 +7,41 @@ from sklearn.neighbors import NearestNeighbors
 
 #find neighbors
 def find_neighbours(user_id: str, matrix_table: pd.DataFrame, k: int) -> pd.Series:
-    #what would be object from this function
+    #creates an empty model for fitting
     model: NearestNeighbors = NearestNeighbors(n_neighbors=k+1, metric = "cosine")
     #model is saving the table inside
     model.fit(matrix_table)
     #i am getting THE user row from matrix table
     user_row: pd.DataFrame = matrix_table.loc[[user_id]]
-    #actual results -> ndarray
+    #actual results -> ndarray; returns distance = 1 − cosine similarity
     distance, positions = model.kneighbors(user_row)
     #print(distance, positions)
-    #why inner list?
+    #kneighbors returns one row per searched user, and [0] takes our only row.
     distances_flat: np.ndarray = distance[0]
     position_flat: np.ndarray = positions[0]
-    #
+    #turning row numbers into userIds(returned from model.kneighbors)
     neighbours_ids: pd.Index = matrix_table.index[position_flat]
-    #
+    #converting distance to back to cosine similarity
     similarities: np.ndarray  = 1 - distances_flat
-    #
+    #saving k+1 neighbors with cosine simmilarities in pd.Series
     neighbours: pd.Series = pd.Series(similarities, index=neighbours_ids)
     #drop THE user
     neighbours = neighbours.drop(user_id)
     #keep similar taste and drop opposite ones
     neighbours = neighbours[neighbours > 0]
+    #returns neighbors' ids(index) and their similarities
     return neighbours
-#returns neighbors' ids(index) and their similarities
 
 #score the jobs - weighting?
-def score_jobs(neighbours, similars, matrix_table) -> pd.Series:
-
+#i rank every job?
+def rank_jobs(neighbors: pd.Series, recoded: pd.DataFrame) -> pd.Series:
+    #get neighbor rows from recorded matrix table; k rows with 1168 jobs columns
+    neighbor_rows: pd.DataFrame = recoded.loc[neighbors.index]
+    #weighting the similarities
+    weighted_rows: pd.DataFrame = neighbor_rows.mul(neighbors, axis=0)
+    jobs_ranked: pd.Series = weighted_rows.sum()/neighbors.sum()
+    return jobs_ranked
 
 #return job
 def recommender(user: str, k: int) -> str:
+    
