@@ -1,0 +1,108 @@
+\ProvidesPackage{beamerthemeCHAI}
+
+\setbeamercolor{palette primary}{bg=CHAIdk1, fg=CHAIlt1}
+\setbeamercolor{palette secondary}{bg=CHAIaccent2, fg=CHAIlt1}
+\setbeamercolor{palette tertiary}{bg=CHAIaccent5, fg=CHAIblack}
+\setbeamercolor{frametitle}{bg=white, fg=CHAIdk1}
+\setbeamercolor{titlelike}{fg=CHAIdk1}
+\setbeamercolor{normal text}{fg=CHAIblack, bg=CHAIlt1}
+\setbeamercolor{item}{fg=CHAIaccent2}
+\setbeamercolor{section in head/foot}{bg=CHAIdk1, fg=CHAIlt1}
+\setbeamercolor{author in head/foot}{bg=CHAIdk1, fg=CHAIlt1}
+\setbeamercolor{block title}{fg=white,bg=CHAIdk1}
+\setbeamercolor{block body}{fg=black,bg=CHAIdk1!10}
+\setbeamercolor{block title alerted}{fg=white,bg=CHAIaccent1!70}
+\setbeamercolor{block body alerted}{fg=black,bg=CHAIaccent1!10}
+\setbeamercolor{block title example}{fg=white,bg=CHAIaccent2!70}
+\setbeamercolor{block body example}{fg=black,bg=CHAIaccent2!10}
+\setbeamercolor{hint}{bg=CHAIaccent2!30, fg=black}
+\setbeamercolor{question}{bg=CHAIaccent1!30, fg=black}
+
+\setbeamerfont{title}{size=\Huge, series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\normalsize}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{author}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+
+\setlist[itemize,1]{noitemsep, topsep=2pt, left=0.25em, label=\textcolor{CHAIdk1}{\raisebox{0.2ex}{\scalebox{0.75}{$\blacksquare$}}}}
+\setlist[itemize,2]{noitemsep, topsep=2pt, left=0.25em, label=\textcolor{CHAIlt2}{\raisebox{0.2ex}{\scalebox{0.75}{$\blacksquare$}}}}
+\setlist[itemize,3]{noitemsep, topsep=2pt, left=0.25em, label=\textcolor{CHAIlt2}{\raisebox{0.2ex}{\scalebox{0.75}{$\blacksquare$}}}}
+\setlist[enumerate,1]{noitemsep, topsep=2pt, left=0.25em, label=\textcolor{CHAIdk1}{(\arabic*)}}
+\setlist[enumerate,2]{noitemsep, topsep=2pt, left=-0.25em, label=\textcolor{CHAIlt2}{(\alph*)}}
+\setlist[enumerate,3]{noitemsep, topsep=2pt, left=-0.25em, label=\textcolor{CHAIlt2}{(\roman*)}}
+
+\setbeamertemplate{navigation symbols}{}
+
+\defbeamertemplate*{title page}{CHAIstyle}[1][]{
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[CHAIlt1] (current page.south west) rectangle (current page.north east);
+
+		\fill[CHAIaccent2] ($(current page.center)+(-5.0cm,2.4cm)$) rectangle ++(0.6cm,-3.6cm);
+
+		\node[anchor=west] at ($(current page.center)+(-3.9cm,0.6cm)$) {
+			\begin{minipage}{0.65\paperwidth}
+			\raggedright
+			{\usebeamerfont{title}\usebeamercolor[fg]{titlelike}\inserttitle\par}
+			\vspace{0.6em}
+			{\usebeamerfont{framesubtitle}\insertauthor\ -- \insertinstitute \par}
+			\vspace{0.4em}
+			{\usebeamerfont{date}\insertdate\par}
+			\end{minipage}
+		};
+
+		\node[anchor=north east] at ($(current page.north west)+(+4.0cm,-0.4cm)$) {
+			\includegraphics[height=1.2cm,trim={50 50 50 50}]{logo-uhh.pdf}
+		};
+		\node[anchor=north east] at ($(current page.north east)+(-0.5cm,-0.4cm)$) {
+			\includegraphics[height=1.2cm,trim={0 1.5 0 0}]{logo-chai.pdf}
+		};
+		\node[anchor=south east] at ($(current page.south east)+(-0.5cm,+0.4cm)$) {
+			\tiny Version from \today
+		};
+	\end{tikzpicture}
+}
+
+\setbeamertemplate{frametitle}{
+	\vspace{0.75ex}
+	\hbox to \textwidth{%
+		\hskip -0.38cm
+		\includegraphics[height=0.75cm,trim={50 50 50 50}]{logo-uhh.pdf}
+		\hfill
+		\includegraphics[height=0.75cm,trim={0 1.5 0 0}]{logo-chai.pdf}
+		\hskip -0.58cm
+	}
+	\vskip -0.45cm
+	\hbox to \textwidth{%
+		\begin{beamercolorbox}[wd=455.24408pt,ht=0.05\baselineskip]{palette secondary}
+		\end{beamercolorbox}%
+	}
+	\vskip 0.1cm
+	\begin{beamercolorbox}[sep=0.75ex,leftskip=10pt,rightskip=10pt,wd=\paperwidth]{frametitle}
+		\usebeamerfont{frametitle}\insertframetitle
+	\end{beamercolorbox}
+	\vskip -0.3cm
+}
+
+% Frame footer
+\setbeamertemplate{footline}{
+	\usebeamerfont{author}
+	\hskip 0.4cm
+	\hbox to \textwidth{%
+		\begin{beamercolorbox}[wd=0.316\textwidth]{author}
+			\color{CHAIdk1}\tiny\myauthor
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=0.316\textwidth,center]{author}
+			\color{CHAIdk1}\tiny\mytitleshort
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=0.316\textwidth,right]{author}
+			\color{CHAIdk1}\tiny\insertframenumber{}/\inserttotalframenumber
+		\end{beamercolorbox}%
+	}
+	\hskip 0.4cm
+	\vskip 0.3cm
+}

@@ -5,6 +5,7 @@ from src.load_data import summarize_users
 from src.load_data import clean_events
 from src.preprocess import build_matrix
 from src.preprocess import split_events, remove_nan
+from src.knn import find_neighbours
 
 def main(argv: list[str]) -> int:
     '''if len(argv) < 2:
@@ -36,8 +37,12 @@ def main(argv: list[str]) -> int:
     #building a matrix table
     print(f"***matrix table is build***")
     matrix_table: pd.DataFrame = build_matrix(train)
-    print(f"data type userid: {matrix_table.index.dtype}")
-    print(matrix_table.index[:5])
+    recorded = remove_nan(matrix_table)
+    print(f"NaN removed")
+    #print(f"data type userid: {matrix_table.index.dtype}")
+    #print(matrix_table.index[:5])
+    find_neighbours("u10", recorded, 5)
+
     #assert matrix_table.shape[0] == 30012
     #recorded = remove_nan(matrix_table)
     

@@ -1,0 +1,95 @@
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks,
+	citecolor=CHAIdk1,
+	linkcolor=CHAIaccent2,
+	urlcolor=CHAIaccent2,
+	pdftitle={\mytitle},
+	pdfauthor={\myauthor},
+}
+
+\makeatletter\newcommand*{\currentname}{\@currentlabelname}\makeatother
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newcommand{\alginput}[1]{\hspace*{\algorithmicindent} \textbf{Input:} #1}
+\newcommand{\algoutput}[1]{\hspace*{\algorithmicindent} \textbf{Output:} #1}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\approxEquiv}{\ensuremath{=_{\varepsilon}}}
+\newcommand{\cnt}{\ensuremath{\mathrm{count}}}
+\newcommand{\domain}[1]{\ensuremath{\mathrm{dom}(#1)}}
+\newcommand{\gr}{\ensuremath{\mathrm{gr}}}
+\newcommand{\learnpfg}{\textsc{LearnPFG}}
+\newcommand{\range}[1]{\ensuremath{\mathrm{range}(#1)}}
+\newcommand{\symdiff}{\ensuremath{\mathbin{\triangle}}}
+\newcommand{\unique}{\ensuremath{\mathrm{unique}}}
+\newcommand{\upmodels}{\ensuremath{\perp\!\!\!\perp}}
+
+\newcommand{\false}{\ensuremath{\mathrm{false}}}
+\newcommand{\true}{\ensuremath{\mathrm{true}}}
+\newcommand{\low}{\ensuremath{\mathrm{low}}}
+\newcommand{\medium}{\ensuremath{\mathrm{medium}}}
+\newcommand{\high}{\ensuremath{\mathrm{high}}}
+
+\pgfdeclarelayer{bg}
+\pgfsetlayers{bg,main}
+
+\tikzset{
+	rv/.style={draw, ellipse},
+	pf/.style={draw, rectangle, draw = black!70, fill = gray!30},
+	arc/.style = {->, >={[round,sep]Stealth}},
+	doublearc/.style = {<->, >={[round,sep]Stealth}},
+}
+
+\newcommand\factor[6]{
+	\node[pf, #1=#3 of #2, label={#4:{#5}}](#6) {};
+}
+
+\newcommand\factorat[4]{
+	\node[pf, label={#2:{#3}}](#4) at (#1) {};
+}
+
+\newcommand\ufactor[6]{
+	\node[pf, draw=maincolor, pattern=crosshatch, pattern color=maincolor, #1=#3 of #2, label={#4:{#5}}](#6) {};
+}
+
+\newcommand\coloredfactor[7]{
+	\node[pf, draw=#7, fill=#7!30, #1=#3 of #2, label={#4:{#5}}](#6) {};
+}
+
+\newcommand\coloredufactor[7]{
+	\node[pf, draw=#7, pattern=crosshatch, pattern color=#7, #1=#3 of #2, label={#4:{#5}}](#6) {};
+}
+
+\newcommand\nodecolor[3]{
+	\node[circle, fill=#1, above right=0.1cm of #2, inner sep=0pt, minimum size=2mm](#3) {};
+}
+\newcommand\nodecolorshift[5]{
+	\node[circle, fill=#1, above right=0.1cm of #2, inner sep=0pt, minimum size=2mm, xshift=#4, yshift=#5](#3) {};
+}
+
+\newcommand\factorcolor[3]{
+	\node[circle, fill=#1, above right=0cm and 0.05cm of #2, inner sep=0pt, minimum size=2mm](#3) {};
+}
+\newcommand\factorcolorshift[4]{
+	\node[circle, fill=#1, above right=0cm and 0.05cm of #2, inner sep=0pt, minimum size=2mm, xshift=#4](#3) {};
+}
+
+\newcommand\pfs[8]{
+	\node[pf, #1=#3 of #2, xshift=-1mm, yshift=1mm](#6) {};
+	\node[pf, #1=#3 of #2, label={[label distance=1mm]#4:{#5}}](#7) {};
+	\node[pf, #1=#3 of #2, xshift=1mm, yshift=-1mm](#8) {};
+}
+
+\newcommand\pfsat[6]{
+	\node[pf, xshift=-1mm, yshift=1mm](#4) at (#1) {};
+	\node[pf, label={[label distance=1mm]#2:{#3}}](#5) at (#1) {};
+	\node[pf, xshift=1mm, yshift=-1mm](#6) at (#1) {};
+}
+
+\newcommand\pfsatd[7]{
+	\node[pf, xshift=-1mm, yshift=1mm](#4) at (#1) {};
+	\node[pf, label={[label distance=#7]#2:{#3}}](#5) at (#1) {};
+	\node[pf, xshift=1mm, yshift=-1mm](#6) at (#1) {};
+}
