@@ -25,7 +25,7 @@ def remove_nan(train: pd.DataFrame) -> pd.DataFrame:
 #train set: the reactons kNN is allowed to see.
 #it build the matrix and finds neighbors from these
 #test set: the hidden reactions, comparing with actual user vs kNN
-def split_events(events_clean: pd.DataFrame, test_share: float=0.2, seed=seed) -> tuple:
+def split_events(events_clean: pd.DataFrame, test_share: float=0.2, seed=42) -> tuple:
     #i need to split the user(not wholly) info in two: train and test
     test: pd.DataFrame = events_clean.groupby('userId').sample(frac=test_share,
                                                         random_state=seed)

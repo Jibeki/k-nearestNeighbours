@@ -6,11 +6,7 @@ import numpy as np
 from sklearn.neighbors import NearestNeighbors
 
 #find neighbors
-def find_neighbors(user_id: str, recoded_table: pd.DataFrame, k: int) -> pd.Series:
-    #creates an empty model for fitting
-    model: NearestNeighbors = NearestNeighbors(n_neighbors=k+1, metric = "cosine")
-    #model is saving the table inside
-    model.fit(recoded_table)
+def find_neighbors(model, user_id: str, recoded_table: pd.DataFrame) -> pd.Series:
     #i am getting THE user row from matrix table
     user_row: pd.DataFrame = recoded_table.loc[[user_id]]
     #actual results -> ndarray; returns distance = 1 − cosine similarity
@@ -20,7 +16,7 @@ def find_neighbors(user_id: str, recoded_table: pd.DataFrame, k: int) -> pd.Seri
     distances_flat: np.ndarray = distance[0]
     position_flat: np.ndarray = positions[0]
     #turning row numbers into userIds(returned from model.kneighbors)
-    neighbours_ids: pd.Index = matrix_table.index[position_flat]
+    neighbours_ids: pd.Index = recoded_table.index[position_flat]
     #converting distance to back to cosine similarity
     similarities: np.ndarray  = 1 - distances_flat
     #saving k+1 neighbors with cosine simmilarities in pd.Series
@@ -43,8 +39,8 @@ def rank_jobs(neighbors: pd.Series, recoded: pd.DataFrame) -> pd.Series:
     return jobs_ranked
 
 #return jobs in a list
-def recommender(user: str, k: int, recoded: pd.DataFrame, matrix_table: pd.DataFrame, top_jobs: int) -> list:
-    neighbors_and_similarities_table: pd.Series = find_neighbors(user, recoded, k)
+def recommender(model, user: str, k: int, recoded: pd.DataFrame, matrix_table: pd.DataFrame, top_jobs: int) -> list:
+    neighbors_and_similarities_table: pd.Series = find_neighbors(model, user, recoded)
     jobs_ranked: pd.Series = rank_jobs(neighbors_and_similarities_table, recoded)
     unseen_jobs: pd.Series = matrix_table.loc[user].isna()
     recommend_jobs: pd.Series = jobs_ranked[unseen_jobs]
