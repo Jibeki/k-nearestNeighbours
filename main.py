@@ -7,6 +7,7 @@ from src.preprocess import build_matrix
 from src.preprocess import split_events, remove_nan
 from src.knn import find_neighbours, rank_jobs, recommender
 from src.prepare_data import prepare_data
+from sklearn.neighbors import NearestNeighbors
 
 K_NEIGHBORS: int = 5
 
@@ -37,8 +38,9 @@ def main(argv: list[str]) -> int:
     if user not in recoded.index:
         print(f"User {user} not found", file=sys.stderr)
         return 1
-
-    jobs_to_recommend: list = recommender(user, K_NEIGHBORS, recoded, matrix_table, top_jobs)
+    model = NearestNeighbors(n_neighbors=k+1, metric=cosine)
+    model.fit(recoded)
+    jobs_to_recommend: list = recommender(model, user, K_NEIGHBORS, recoded, matrix_table, top_jobs)
     print(f"Jobs recommended for {user}:\n")
     for n, job in enumerate(jobs_to_recommend, start=1):
         print(f"{n}.{job}")

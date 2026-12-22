@@ -22,6 +22,6 @@ def prepare_data(seed: int = 42) -> tuple:
     matrix_table: pd.DataFrame = build_matrix(train)
     #assert matrix_table.shape[0] == 30012
     recoded: pd.DataFrame = remove_nan(matrix_table)
-    print("NaN removed from matrix_table")
+    #print("NaN removed from matrix_table")
 
     return test, matrix_table, recoded

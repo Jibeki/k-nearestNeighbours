@@ -8,3 +8,17 @@ import matplotlib.pyplot as plot
 #correlation??
 #test assumptions
 #Normalisation for kNN
+
+def describe_scores(scores: pd.Series) -> tuple:
+    mean: float = 
+    sd: float = 
+    return mean, sd, 
+
+def confidence_interval() -> float:
+
+
+def compare_method() -> float:
+
+
+if __name__ == "__main__":
+    print("statistics here:")

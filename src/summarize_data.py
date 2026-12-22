@@ -38,5 +38,5 @@ def clean_events(dataset: pd.DataFrame) -> pd.DataFrame:
     )
 
     removed: int = rows_before - len(cleaned)
-    print(f"remove {removed} repeated reactions ({removed/rows_before:.2%})")
+    #print(f"remove {removed} repeated reactions ({removed/rows_before:.2%})")
     return cleaned
