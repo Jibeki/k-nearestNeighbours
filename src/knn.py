@@ -28,7 +28,7 @@ def find_neighbors(model, user_id: str, recoded_table: pd.DataFrame) -> pd.Serie
     #returns neighbors' ids(index) and their similarities
     return neighbours
 
-#score the jobs - weighting?
+#score the jobs - weighting - closer neighbors count more
 #i rank every job?
 def rank_jobs(neighbors: pd.Series, recoded: pd.DataFrame) -> pd.Series:
     #get neighbor rows from recorded matrix table; k rows with 1168 jobs columns
