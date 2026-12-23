@@ -39,7 +39,22 @@ def compare_methods(results: pd.DataFrame) -> tuple:
     shapiro_stat, shapiro_p = stats.shapiro(differences)
     return t_stat, p_value, shapiro_p
 
+#independent t-test: users with few vs many interactions
+def compare_groups(users: pd.DataFrame) -> tuple:
+    #the median splits the users into two halves
+    limit: float = users["interactions"].median()
+    few: pd.Series = users[users["interactions"] <= limit]["hit"]
+    many: pd.Series = users[users["interactions"] > limit]["hit"]
+    #do both groups vary equally?
+    levene_stat, levene_p = stats.levene(few, many)
+    #independent, because the groups are different users
+    t_stat, p_value = stats.ttest_ind(few, many, equal_var=levene_p > 0.05)
+    return few.mean(), many.mean(), levene_p, t_stat, p_value
 
+#do users with more interactions get more hits?
+def correlate_interactions(users: pd.DataFrame) -> tuple:
+    correlation, p_value = stats.spearmanr(users["interactions"], users["hit"])
+    return correlation, p_value
 
 if __name__ == "__main__":
     print("statistics here:")
@@ -55,3 +70,13 @@ if __name__ == "__main__":
         t_stat, p_value, shapiro_p = compare_methods(results)
         print(f"paired t-test: t {t_stat:.2f}, p {p_value:.5f}")
         print(f"Shapiro-Wilk: p {shapiro_p:.3f}")
+
+    #few vs many interactions, only for k = 20 and seed 1
+    print("few vs many interactions (k = 20, seed 1)")
+    users: pd.DataFrame = pd.read_csv("results/users_k20_seed1.csv")
+    few_mean, many_mean, levene_p, t_stat, p_value = compare_groups(users)
+    print(f"few: hit rate {few_mean:.3f}, many: hit rate {many_mean:.3f}")
+    print(f"Levene: p {levene_p:.3f}")
+    print(f"independent t-test: t {t_stat:.2f}, p {p_value:.5f}")
+    correlation, p_value = correlate_interactions(users)
+    print(f"Spearman correlation: {correlation:.3f}, p {p_value:.5f}")

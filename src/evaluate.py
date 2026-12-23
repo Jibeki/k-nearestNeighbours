@@ -55,6 +55,7 @@ def evaluate_split(test_likes, model, test, recoded, matrix_table, top_jobs, k, 
     selected_users: np.ndarray = np.random.default_rng(seed).choice(users, size=n_users,replace=False)
     hits: int = 0
     check: int = 0
+    rows: list = []
 
     for user in selected_users:
         liked_jobs: set = test_likes.get(user, set())
@@ -62,8 +63,12 @@ def evaluate_split(test_likes, model, test, recoded, matrix_table, top_jobs, k, 
             continue
         result_from_recommender: list = recommender(model, user, k, recoded, matrix_table, top_jobs)
         check += 1
+        is_hit: int = int(bool(set(result_from_recommender) & liked_jobs))
+        interactions: int = matrix_table.loc[user].notna().sum()
+        rows.append({"userId": user, "interactions": interactions, "hit": is_hit})
         if set(result_from_recommender) & liked_jobs:
             hits += 1
+    pd.DataFrame(rows).to_csv(f"results/users_k{k}_seed{seed}.csv", index=False)
     if check == 0:
         return 0.0
     final_result = hits/check
@@ -92,7 +97,7 @@ def save_scores(seeds: list, scores: list, pop_scores: list, path: str) -> None:
 
 if __name__ == "__main__":
     seeds: list = [1, 2, 3, 4, 5]
-    k: int = 100
+    k: int = 20
     scores, pop_scores = cross_validate(seeds, 3, k, 500)
     save_scores(seeds, scores, pop_scores, f"results/scores_k{k}.csv")
     print("evaluation finished.")
