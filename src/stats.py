@@ -58,7 +58,8 @@ def correlate_interactions(users: pd.DataFrame) -> tuple:
 
 if __name__ == "__main__":
     print("statistics here:")
-    neighbors: list = [20, 100]
+    neighbors: list = [5, 20, 30, 50, 100]
+    
     for k in neighbors:
         results: pd.DataFrame = pd.read_csv(f"results/scores_k{k}.csv")
         print(f"k = {k}")

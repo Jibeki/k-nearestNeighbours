@@ -159,4 +159,56 @@
     \end{columns}
 \end{frame}
 
+% Slide 8: main.py, three scenarios
+\begin{frame}{Three User Scenarios}
+    \begin{center}
+        \small
+        \begin{tabular}{lcll}
+            Example user     & Reactions & Method       & Hits   \\
+            \hline
+            New user         & 0         & most popular & --     \\
+            Few (u29249)     & 10        & kNN          & 2 of 3 \\
+            Many (u85)       & 888       & kNN          & 1 of 3 \\
+        \end{tabular}
+    \end{center}
+
+    \vspace{0.5em}
+    \textbf{Hit rate over all tested users} (one split, $k = 20$):
+    \begin{itemize}
+        \item Fewer reactions than the median: 0.478
+        \item More reactions than the median: 0.224
+        \item The difference is significant (Welch's t-test, $p < 0.001$)
+    \end{itemize}
+\end{frame}
+
+% Slide 9: discussion
+\begin{frame}{Discussion and Next Steps}
+    \textbf{What I learned}
+    \begin{itemize}
+        \item kNN gives personal recommendations, but popularity has more hits
+        \item Possible reason: most reactions are dislikes, likes are rare
+        \item Limitation: unseen jobs count as misses, even if they would fit
+    \end{itemize}
+
+    \vspace{0.5em}
+    \textbf{Next steps}
+    \begin{itemize}
+        \item Handle users without similar neighbours
+        \item Compare more metrics: precision, recall, coverage
+        \item Combine kNN with popularity when kNN scores are low
+    \end{itemize}
+\end{frame}
+
+% Slide 10: references
+\begin{frame}{References}
+    \footnotesize
+    \begin{itemize}
+        \item Author, A. (Year). Title about kNN. \textit{Journal}, volume(issue), pages.
+        \item Author, B. (Year). Title about recommender systems. \textit{Journal}, volume(issue), pages.
+        \item Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python.
+              \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+        \item Dataset: career-orientation app data (Min-Moodle), provided in the course.
+    \end{itemize}
+\end{frame}
+
 \end{document}

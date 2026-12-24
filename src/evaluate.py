@@ -56,19 +56,21 @@ def evaluate_split(test_likes, model, test, recoded, matrix_table, top_jobs, k, 
     hits: int = 0
     check: int = 0
     rows: list = []
+    popular_jobs: list = rank_popular_jobs(matrix_table)
 
     for user in selected_users:
         liked_jobs: set = test_likes.get(user, set())
         if not liked_jobs:
             continue
-        result_from_recommender: list = recommender(model, user, k, recoded, matrix_table, top_jobs)
+        result_from_recommender: list = recommender(model, user, k, recoded, matrix_table, top_jobs, popular_jobs)
         check += 1
         is_hit: int = int(bool(set(result_from_recommender) & liked_jobs))
         interactions: int = matrix_table.loc[user].notna().sum()
         rows.append({"userId": user, "interactions": interactions, "hit": is_hit})
         if set(result_from_recommender) & liked_jobs:
-            hits += 1
-    pd.DataFrame(rows).to_csv(f"results/users_k{k}_seed{seed}.csv", index=False)
+            hits += is_hit
+    if k == 20:
+        pd.DataFrame(rows).to_csv(f"results/users_k{k}_seed{seed}.csv", index=False)
     if check == 0:
         return 0.0
     final_result = hits/check
@@ -93,11 +95,11 @@ def cross_validate(seeds: list, top_jobs: int, k: int, n_users: int) -> tuple:
 def save_scores(seeds: list, scores: list, pop_scores: list, path: str) -> None:
     results = pd.DataFrame({"seed": seeds, "kNN": scores, "popularity": pop_scores})
     results.to_csv(path, index=False)
-    print(f"results daves to {path}")
+    print(f"results saved to {path}")
 
 if __name__ == "__main__":
     seeds: list = [1, 2, 3, 4, 5]
-    k: int = 20
+    k: int = 100
     scores, pop_scores = cross_validate(seeds, 3, k, 500)
     save_scores(seeds, scores, pop_scores, f"results/scores_k{k}.csv")
     print("evaluation finished.")
