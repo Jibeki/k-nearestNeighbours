@@ -1,0 +1,162 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, shapes.geometric, arrows.meta, patterns}
+
+% official colours, read from chai-beamer.pdf
+\definecolor{CHAIdk1}{HTML}{3B515B}
+\definecolor{CHAIlt1}{HTML}{FFFFFF}
+\definecolor{CHAIlt2}{HTML}{B6BFC3}
+\definecolor{CHAIaccent2}{HTML}{0271BB}
+\definecolor{CHAIblack}{HTML}{000000}
+% not used in the PDF, so placeholders
+\definecolor{CHAIaccent1}{HTML}{C8102E}
+\definecolor{CHAIaccent5}{HTML}{E3A72F}
+
+% your data
+\newcommand{\myauthor}{Zhibek Zhyrgalbek kyzy}
+\newcommand{\mytitle}{Job Recommendation with k-Nearest Neighbours}
+\newcommand{\mytitleshort}{kNN Job Recommendation}
+
+\usetheme{CHAI}
+\input{defs}
+
+\title{\mytitle}
+\author{\myauthor}
+\institute{University of Hamburg}
+\date{\today}
+
+\begin{document}
+
+% Slide 1: title
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% Slide 2: dataset
+\begin{frame}{Dataset}
+    \begin{itemize}
+        \item 30,012 users and 1,168 jobs
+        \item About 4 million reactions (like or dislike)
+        \item 88\% of the user-job table is empty
+    \end{itemize}
+\end{frame}
+
+% Slide 2: kNN basics
+\begin{frame}{k-Nearest Neighbours (kNN)}
+    \begin{itemize}
+        \item Supervised machine learning: learns from labelled data (here: like / dislike)
+        \item ``Lazy'' learner: stores the data, computes only when asked
+        \item How it works: find the $k$ most similar users and use their reactions
+        \item Two choices to make: the number $k$ and the distance metric
+    \end{itemize}
+
+    \vspace{0.8em}
+    \textbf{Distance metrics:} Euclidean, Manhattan, cosine, \dots
+
+    \vspace{0.4em}
+    \textbf{My choice: cosine}
+    \begin{itemize}
+        \item Compares the pattern of likes and dislikes, not the number of reactions
+        \item Suits a mostly empty table: jobs unseen by both users do not count as similarity
+    \end{itemize}
+\end{frame}
+
+% Slide 3: dataset
+\begin{frame}{Dataset}
+    \begin{itemize}
+        \item 30,012 users and 1,168 jobs
+        \item About 4 million reactions (like or dislike)
+        \item 88\% of the user-job table is empty
+    \end{itemize}
+
+    \vspace{0.8em}
+    \textbf{Reactions per user:}
+    \begin{center}
+        \begin{tabular}{ccccc}
+            25\% & Median & Mean & 75\% & Max   \\
+            \hline
+            24   & 59     & 135  & 161  & 1,181 \\
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+% Slide 4: data preparation
+\begin{frame}{From Data to Matrix}
+    \textbf{Why the event-based dataset?}
+    \begin{itemize}
+        \item One row = one reaction, so single reactions are easy to hide for testing
+        \item Repeated reactions are visible and can be cleaned
+    \end{itemize}
+
+    \vspace{0.5em}
+    \textbf{What I did:}
+    \begin{enumerate}
+        \item Cleaned: removed 11,470 repeated reactions (0.28\%), kept the latest
+        \item Split: 80\% training, 20\% test for each user
+        \item Built a user $\times$ job matrix from the training data
+        \item Recoded: like = 1, dislike = $-1$, not seen = 0
+    \end{enumerate}
+
+    \vspace{0.5em}
+    \begin{center}
+        \small
+        \begin{tabular}{l|ccc}
+                    & Nurse & Baker & Lawyer \\
+            \hline
+            User A  & 1     & $-1$  & 0      \\
+            User B  & 1     & 0     & 1      \\
+        \end{tabular}
+    \end{center}
+\end{frame}
+% Slide 5: knn.py
+\begin{frame}{How kNN Recommends a Job}
+    \begin{enumerate}
+        \item \textbf{Find neighbours} with scikit-learn: \texttt{NearestNeighbors} (cosine) and \texttt{kneighbors}
+        \item \textbf{Turn distance into similarity:} similarity = 1 $-$ cosine distance
+        \item \textbf{Score each job} with the neighbours' reactions:
+        \[
+            \text{score}(j) = \frac{\sum_{n} \text{sim}(n) \cdot r(n, j)}{\sum_{n} \text{sim}(n)}
+        \]
+        \item \textbf{Recommend} the 3 best jobs the user has not seen yet
+    \end{enumerate}
+
+    \vspace{0.3em}
+    \small $r(n, j)$: reaction of neighbour $n$ to job $j$ (1, $-1$ or 0)
+\end{frame}
+
+% Slide 6: evaluate.py
+\begin{frame}{Evaluation}
+    \begin{itemize}
+        \item 20\% of each user's reactions are hidden as the test set
+        \item Repeated with 5 random splits, 500 sampled users each
+        \item \textbf{Hit:} the user liked at least 1 of the 3 recommended jobs in the test set
+        \item \textbf{Hit rate:} share of users with a hit
+        \item \textbf{Baseline:} recommend the most popular jobs to the same users
+    \end{itemize}
+\end{frame}
+
+% Slide 7: stats.py
+\begin{frame}{Results}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \includegraphics[width=\textwidth]{hit_rates.pdf}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{itemize}
+                \item Popularity: 0.476
+                \item kNN, $k = 20$: 0.358
+                \item kNN, $k = 100$: 0.318
+                \item Paired t-test, kNN ($k = 20$) vs popularity: $p < 0.001$
+            \end{itemize}
+            \vspace{0.5em}
+            \small Mean of 5 splits, error bars: 95\% CI
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\end{document}
