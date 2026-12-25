@@ -1,15 +1,9 @@
 import sys
 import pandas as pd
-from src.summarize_data import summarize_events
-from src.summarize_data import summarize_users
-from src.summarize_data import clean_events
-from src.preprocess import build_matrix
-from src.preprocess import split_events, remove_nan
-from src.knn import find_neighbors, rank_jobs, recommender
+from sklearn.neighbors import NearestNeighbors
 from src.prepare_data import prepare_data
 from src.baseline import rank_popular_jobs
-from sklearn.neighbors import NearestNeighbors
-from src.evaluate import build_test_likes
+from src.knn import recommender
 
 K_NEIGHBORS: int = 20
 
@@ -58,22 +52,22 @@ def main(argv: list[str]) -> int:
         print("Problem in preparing data", file=sys.stderr)
         return 1
     #unknown user:
+    popular_jobs: list = rank_popular_jobs(matrix_table)
+    #unknown user:
     if user not in recoded.index:
-        popular_jobs: list = rank_popular_jobs(matrix_table)[:top_jobs]
         print(f"{user} is a new user. Most popular jobs: \n")
-        for n, job in enumerate(popular_jobs, start=1):
-            print(f"{n}.{job}")
+        for n, job in enumerate(popular_jobs[:top_jobs], start=1):
+            print(f"{n}. {job}")
         return 0
 
     model = NearestNeighbors(n_neighbors=K_NEIGHBORS+1, metric="cosine")
     model.fit(recoded)
-    jobs_to_recommend: list = recommender(model, user, K_NEIGHBORS, recoded, matrix_table, top_jobs)
+    jobs_to_recommend: list = recommender(model, user, K_NEIGHBORS, recoded, matrix_table, top_jobs, popular_jobs)
     
     #actual results from test dataset for comparision
         #this user's real reactions in the test set: job name -> 1 or 0
     user_test: pd.DataFrame = test[test["userId"] == user]
     reactions: dict = dict(zip(user_test["jobName"], user_test["liked"]))
-    interactions: int = matrix_table.loc[user].notna().sum()
     show_comparison(user, jobs_to_recommend, reactions, interactions)
     interactions: int = matrix_table.loc[user].notna().sum()
 

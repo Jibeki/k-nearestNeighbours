@@ -85,10 +85,6 @@ def cross_validate(seeds: list, top_jobs: int, k: int, n_users: int) -> tuple:
         print(f"seed {seed}: knn {score:.3f}, popularity {pop_score:.3f}")
     return scores, pop_scores
 
-#def save_scores(seeds: list, scores: list, pop_scores: list, path: str) -> None:
-    #results = pd.DataFrame({"seed": seeds, "kNN": scores, "popularity": pop_scores})
-    #results.to_csv(path, index=False)
-    #print(f"results saved to {path}")
 
 if __name__ == "__main__":
     seeds: list = [1, 2, 3, 4, 5]

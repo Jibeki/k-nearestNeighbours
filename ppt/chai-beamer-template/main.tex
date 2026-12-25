@@ -37,15 +37,6 @@
     \titlepage
 \end{frame}
 
-% Slide 2: dataset
-\begin{frame}{Dataset}
-    \begin{itemize}
-        \item 30,012 users and 1,168 jobs
-        \item About 4 million reactions (like or dislike)
-        \item 88\% of the user-job table is empty
-    \end{itemize}
-\end{frame}
-
 % Slide 2: kNN basics
 \begin{frame}{k-Nearest Neighbours (kNN)}
     \begin{itemize}
@@ -66,43 +57,30 @@
     \end{itemize}
 \end{frame}
 
-% Slide 3: dataset
-\begin{frame}{Dataset}
-    \begin{itemize}
-        \item 30,012 users and 1,168 jobs
-        \item About 4 million reactions (like or dislike)
-        \item 88\% of the user-job table is empty
-    \end{itemize}
+% Slide 3: dataset and matrix
+\begin{frame}{From Dataset to Matrix}
+    \begin{columns}[T]
+        \begin{column}{0.46\textwidth}
+            \textbf{Dataset (event-based)}
+            \begin{itemize}
+                \item 30,012 users, 1,168 jobs
+                \item About 4 million reactions, only 12\% are likes
+                \item Reactions per user: median 59, max 1,181
+                \item 88\% of the user-job table is empty
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Preparation}
+            \begin{enumerate}
+                \item Removed 11,470 repeated reactions
+                \item Split per user: 80\% training, 20\% test
+                \item Built a user $\times$ job matrix
+                \item Like = 1, dislike = $-1$, not seen = 0
+            \end{enumerate}
+        \end{column}
+    \end{columns}
 
     \vspace{0.8em}
-    \textbf{Reactions per user:}
-    \begin{center}
-        \begin{tabular}{ccccc}
-            25\% & Median & Mean & 75\% & Max   \\
-            \hline
-            24   & 59     & 135  & 161  & 1,181 \\
-        \end{tabular}
-    \end{center}
-\end{frame}
-
-% Slide 4: data preparation
-\begin{frame}{From Data to Matrix}
-    \textbf{Why the event-based dataset?}
-    \begin{itemize}
-        \item One row = one reaction, so single reactions are easy to hide for testing
-        \item Repeated reactions are visible and can be cleaned
-    \end{itemize}
-
-    \vspace{0.5em}
-    \textbf{What I did:}
-    \begin{enumerate}
-        \item Cleaned: removed 11,470 repeated reactions (0.28\%), kept the latest
-        \item Split: 80\% training, 20\% test for each user
-        \item Built a user $\times$ job matrix from the training data
-        \item Recoded: like = 1, dislike = $-1$, not seen = 0
-    \end{enumerate}
-
-    \vspace{0.5em}
     \begin{center}
         \small
         \begin{tabular}{l|ccc}
@@ -113,6 +91,7 @@
         \end{tabular}
     \end{center}
 \end{frame}
+
 % Slide 5: knn.py
 \begin{frame}{How kNN Recommends a Job}
     \begin{enumerate}
@@ -137,6 +116,7 @@
         \item \textbf{Hit:} the user liked at least 1 of the 3 recommended jobs in the test set
         \item \textbf{Hit rate:} share of users with a hit
         \item \textbf{Baseline:} recommend the most popular jobs to the same users
+        \item Tested $k$ = 5, 20, 30, 50 and 100
     \end{itemize}
 \end{frame}
 
@@ -183,19 +163,20 @@
 
 % Slide 9: discussion
 \begin{frame}{Discussion and Next Steps}
-    \textbf{What I learned}
+        \textbf{What I learned}
     \begin{itemize}
         \item kNN gives personal recommendations, but popularity has more hits
-        \item Possible reason: most reactions are dislikes, likes are rare
+        \item Possible reason: likes are rare, only 12\% of all reactions
+        \item Popular jobs for users with dissimilar neighbours: no improvement in a first test
         \item Limitation: unseen jobs count as misses, even if they would fit
     \end{itemize}
 
     \vspace{0.5em}
     \textbf{Next steps}
     \begin{itemize}
-        \item Handle users without similar neighbours
+        \item Combine the kNN score and popularity in one score
+        \item Find neighbours based on likes only
         \item Compare more metrics: precision, recall, coverage
-        \item Combine kNN with popularity when kNN scores are low
     \end{itemize}
 \end{frame}
 
@@ -203,11 +184,12 @@
 \begin{frame}{References}
     \footnotesize
     \begin{itemize}
-        \item Author, A. (Year). Title about kNN. \textit{Journal}, volume(issue), pages.
-        \item Author, B. (Year). Title about recommender systems. \textit{Journal}, volume(issue), pages.
-        \item Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python.
-              \textit{Journal of Machine Learning Research}, 12, 2825--2830.
-        \item Dataset: career-orientation app data (Min-Moodle), provided in the course.
+        \item Cover, T., \& Hart, P. (1967). Nearest neighbor pattern classification.
+            \textit{IEEE Transactions on Information Theory}, 13(1), 21--27.
+        \item Herlocker, J. L., Konstan, J. A., Borchers, A., \& Riedl, J. (1999). An algorithmic framework
+              for performing collaborative filtering. \textit{Proc. SIGIR '99}, 230--237.
+        \item Cremonesi, P., Koren, Y., \& Turrin, R. (2010). Performance of recommender algorithms on
+              top-N recommendation tasks. \textit{Proc. RecSys '10}, 39--46.
     \end{itemize}
 \end{frame}
 
