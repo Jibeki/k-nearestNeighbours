@@ -28,7 +28,7 @@
 \title{\mytitle}
 \author{\myauthor}
 \institute{University of Hamburg}
-\date{\today}
+\date{8 January 2027}
 
 \begin{document}
 
@@ -128,10 +128,10 @@
         \end{column}
         \begin{column}{0.42\textwidth}
             \begin{itemize}
+                \item Best kNN: $k = 5$, hit rate 0.382
                 \item Popularity: 0.476
-                \item kNN, $k = 20$: 0.358
-                \item kNN, $k = 100$: 0.318
-                \item Paired t-test, kNN ($k = 20$) vs popularity: $p < 0.001$
+                \item More neighbours, lower hit rate
+                \item Popularity is significantly better for every $k$ (paired t-test, $p < 0.001$)
             \end{itemize}
             \vspace{0.5em}
             \small Mean of 5 splits, error bars: 95\% CI
@@ -141,6 +141,9 @@
 
 % Slide 8: three scenarios
 \begin{frame}{Three User Scenarios}
+    \textbf{Demo program:} \texttt{python3 main.py <userId> <number of jobs>}
+
+    \vspace{0.5em}
     \begin{center}
         \small
         \begin{tabular}{lcll}
@@ -181,16 +184,104 @@
 \end{frame}
 
 % Slide 10: references
+% Slide 9: references
 \begin{frame}{References}
     \footnotesize
     \begin{itemize}
         \item Cover, T., \& Hart, P. (1967). Nearest neighbor pattern classification.
-            \textit{IEEE Transactions on Information Theory}, 13(1), 21--27.
-        \item Herlocker, J. L., Konstan, J. A., Borchers, A., \& Riedl, J. (1999). An algorithmic framework
-              for performing collaborative filtering. \textit{Proc. SIGIR '99}, 230--237.
+              \textit{IEEE Transactions on Information Theory}, 13(1), 21--27.
         \item Cremonesi, P., Koren, Y., \& Turrin, R. (2010). Performance of recommender algorithms on
               top-N recommendation tasks. \textit{Proc. RecSys '10}, 39--46.
+        \item Cunningham, P., \& Delany, S. J. (2021). k-Nearest neighbour classifiers -- A tutorial.
+              \textit{ACM Computing Surveys}, 54(6), Article 128.
+        \item Herlocker, J. L., Konstan, J. A., Borchers, A., \& Riedl, J. (1999). An algorithmic framework
+              for performing collaborative filtering. \textit{Proc. SIGIR '99}, 230--237.
+        \item Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python.
+              \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+        \item Dataset: career-orientation app data (Min-Moodle), provided in the course.
     \end{itemize}
+\end{frame}
+
+% Slide 10: learning materials
+\begin{frame}{Learning Materials}
+    \footnotesize
+    \begin{itemize}
+        \item Shalizi, C. (2022). \textit{k-Nearest Neighbors}. Lecture 11, 36-462/662 Data Mining,
+              Carnegie Mellon University.
+        \item Zemel, R., Urtasun, R., \& Fidler, S. (2016). \textit{Nearest Neighbors}. Lecture 05, CSC 411,
+              University of Toronto.
+        \item Bhardwaj, S., \& Verma, V. (2020). \textit{Data Handling using Pandas -- I}. Python4csip.com.
+    \end{itemize}
+\end{frame}
+
+% Slide 11: AI usage
+\begin{frame}{Declaration of Generative AI Usage}
+    \small
+    I hereby declare that I have used the following auxiliary generative AI tools:
+
+    \vspace{0.5em}
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{lll}
+            \hline
+            \textbf{Task} & \textbf{Tool} & \textbf{Type of use} \\
+            \hline
+            Understanding topics & \textit{Claude} & Explanations of kNN, metrics and statistics \\
+            Program structure    & \textit{Claude} & Suggestions for files and functions \\
+            Python code          & \textit{Claude} & Answers to questions, debugging, code for some functions \\
+            Results              & \textit{Claude} & Help with interpreting the results \\
+            Literature research  & \textit{Claude} & Identification of related work \\
+            Presentation         & \textit{Claude} & \LaTeX{} code and text suggestions for the slides \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+%Backup slide: detailed results
+
+\begin{frame}{Backup: Detailed Results}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{kNN by number of neighbours}
+
+            \vspace{0.4em}
+            \footnotesize
+            \begin{tabular}{lccc}
+                $k$        & Mean  & 95\% CI      & $p$       \\
+                \hline
+                5          & 0.382 & 0.360--0.405 & $< 0.001$ \\
+                20         & 0.358 & 0.338--0.377 & $< 0.001$ \\
+                30         & 0.347 & 0.331--0.363 & $< 0.001$ \\
+                50         & 0.332 & 0.306--0.359 & $< 0.001$ \\
+                100        & 0.318 & 0.295--0.342 & $< 0.001$ \\
+                \hline
+                Popularity & 0.476 & 0.448--0.504 & --         \\
+            \end{tabular}
+
+            \vspace{0.4em}
+            $p$: paired t-test against popularity
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \textbf{Few vs.\ many reactions} ($k = 20$)
+
+            \vspace{0.4em}
+            \footnotesize
+            \begin{tabular}{lccc}
+                Split & Few   & Many  & $p$        \\
+                \hline
+                1     & 0.478 & 0.224 & $< 0.001$ \\
+                2     & 0.495 & 0.249 & $< 0.001$ \\
+                3     & 0.430 & 0.308 & 0.012      \\
+                4     & 0.429 & 0.239 & $< 0.001$ \\
+                5     & 0.495 & 0.227 & $< 0.001$ \\
+                \hline
+                Mean  & 0.465 & 0.249 & --         \\
+            \end{tabular}
+
+            \vspace{0.4em}
+            $p$: independent t-test within each split
+        \end{column}
+    \end{columns}
 \end{frame}
 
 \end{document}
