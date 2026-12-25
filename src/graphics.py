@@ -3,24 +3,27 @@ import matplotlib.pyplot as plt
 from src.stats import describe_scores, confidence_interval
 
 def plot_hit_rates() -> None:
-    k20: pd.DataFrame = pd.read_csv("results/scores_k20.csv")
-    k100: pd.DataFrame = pd.read_csv("results/scores_k100.csv")
-    
-    labels: list = ["kNN (k=20)", "k=100", "Popularity"]
-    all_scores: list = [k20["kNN"], k100["kNN"], k20["popularity"]]
+    k_neighbors: list = [5, 20, 30, 50, 100]
     means: list = []
     errors: list = []
-
-    for scores in all_scores:
-        mean, sd = describe_scores(scores)
-        low, high = confidence_interval(scores)
+    
+    for k in k_neighbors:
+        table: pd.DataFrame = pd.read_csv(f"results/scores_k{k}.csv")
+        mean, sd = describe_scores(table["kNN"])
+        low, high = confidence_interval(table["kNN"])
         means.append(mean)
         errors.append(high - mean)
 
+    popularity_mean: float = table["popularity"].mean()
+
     plt.figure(figsize=(5, 3.5))
-    plt.bar(labels, means, yerr=errors, capsize=6, color=["#0271BB", "#B6BFC3", "#3B515B"])
+    plt.errorbar(k_neighbors, means, yerr=errors, marker="o", capsize=5, color="#0271BB", label="kNN")
+    plt.axhline(popularity_mean, linestyle="--", color="#3B515B", label="Popularity")
+    plt.xlabel("Number of neighbours k")
     plt.ylabel("Hit rate at 3")
+    plt.xticks(k_neighbors)
     plt.ylim(0, 0.6)
+    plt.legend()
     plt.tight_layout()
     plt.savefig("results/hit_rates.pdf")
 

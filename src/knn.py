@@ -40,10 +40,10 @@ def rank_jobs(neighbors: pd.Series, recoded: pd.DataFrame) -> pd.Series:
     return jobs_ranked
 
 #return jobs in a list
-def recommender(model, user: str, k: int, recoded: pd.DataFrame, matrix_table: pd.DataFrame, top_jobs: int, popular_jobs: list) -> list:
+def recommender(model, user: str, k: int, recoded: pd.DataFrame, matrix_table: pd.DataFrame, top_jobs: int, popular_jobs: list, min_similarity=0.0) -> list:
     neighbors_and_similarities_table: pd.Series = find_neighbors(model, user, recoded)
-    if neighbors_and_similarities_table.empty:
-        return baseline_popularity(popular_jobs, matrix_table, top_jobs,user)
+    if neighbors_and_similarities_table.empty or neighbors_and_similarities_table.mean() < min_similarity:
+        return baseline_popularity(popular_jobs, matrix_table, top_jobs, user)
     jobs_ranked: pd.Series = rank_jobs(neighbors_and_similarities_table, recoded)
     unseen_jobs: pd.Series = matrix_table.loc[user].isna()
     recommend_jobs: pd.Series = jobs_ranked[unseen_jobs]

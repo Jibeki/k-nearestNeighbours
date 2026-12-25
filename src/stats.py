@@ -1,16 +1,7 @@
 import pandas as pd
 import numpy as np
-#import matplotlib.pyplot as plot
 from scipy import stats
 from scipy.stats import sem
-
-#descriptive:
-#standard error and 95% confidence intervals
-#paired(depedent-samples)
-#independent-samples T-TEST
-#correlation??
-#test assumptions
-#Normalisation for kNN
 
 def describe_scores(scores: pd.Series) -> tuple:
     #average hit rate over 5 seeds
@@ -57,27 +48,28 @@ def correlate_interactions(users: pd.DataFrame) -> tuple:
     return correlation, p_value
 
 if __name__ == "__main__":
-    print("statistics here:")
-    neighbors: list = [5, 20, 30, 50, 100]
-    
-    for k in neighbors:
-        results: pd.DataFrame = pd.read_csv(f"results/scores_k{k}.csv")
-        print(f"k = {k}")
-        for method in ["kNN", "popularity"]:
-            mean, sd = describe_scores(results[method])
-            print(f"{method}: mean {mean:.3f}, sd {sd:.3f}")
-            low, high = confidence_interval(results[method])
-            print(f"95% Confidence interval: {low:.3f} to {high:.3f}")
-        t_stat, p_value, shapiro_p = compare_methods(results)
-        print(f"paired t-test: t {t_stat:.2f}, p {p_value:.5f}")
-        print(f"Shapiro-Wilk: p {shapiro_p:.3f}")
+    rows: list = []
 
-    #few vs many interactions, only for k = 20 and seed 1
-    print("few vs many interactions (k = 20, seed 1)")
-    users: pd.DataFrame = pd.read_csv("results/users_k20_seed1.csv")
-    few_mean, many_mean, levene_p, t_stat, p_value = compare_groups(users)
-    print(f"few: hit rate {few_mean:.3f}, many: hit rate {many_mean:.3f}")
-    print(f"Levene: p {levene_p:.3f}")
-    print(f"independent t-test: t {t_stat:.2f}, p {p_value:.5f}")
-    correlation, p_value = correlate_interactions(users)
-    print(f"Spearman correlation: {correlation:.3f}, p {p_value:.5f}")
+    for k in [5, 20, 30, 50, 100]:
+        results: pd.DataFrame = pd.read_csv(f"results/scores_k{k}.csv")
+        knn_mean, knn_sd = describe_scores(results["kNN"])
+        knn_low, knn_high = confidence_interval(results["kNN"])
+        pop_mean, pop_sd = describe_scores(results["popularity"])
+        pop_low, pop_high = confidence_interval(results["popularity"])
+        t_stat, p_value, shapiro_p = compare_methods(results)
+        rows.append({"k": k,
+                     "knn_mean": knn_mean, "knn_sd": knn_sd, "knn_low": knn_low, "knn_high": knn_high,
+                     "pop_mean": pop_mean, "pop_sd": pop_sd, "pop_low": pop_low, "pop_high": pop_high,
+                     "t": t_stat, "p": p_value, "shapiro_p": shapiro_p})
+    pd.DataFrame(rows).to_csv("results/summary.csv", index=False)
+
+    #few vs many interactions (k = 20): one row per seed
+    group_rows: list = []
+    for seed in [1, 2, 3, 4, 5]:
+        users: pd.DataFrame = pd.read_csv(f"results/users_k20_seed{seed}.csv")
+        few_mean, many_mean, levene_p, t_stat, p_value = compare_groups(users)
+        correlation, correlation_p = correlate_interactions(users)
+        group_rows.append({"seed": seed, "few": few_mean, "many": many_mean, "levene_p": levene_p,
+                           "t": t_stat, "p": p_value,
+                           "spearman": correlation, "spearman_p": correlation_p})
+    pd.DataFrame(group_rows).to_csv("results/summary_groups.csv", index=False)

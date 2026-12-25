@@ -159,7 +159,7 @@
     \end{columns}
 \end{frame}
 
-% Slide 8: main.py, three scenarios
+% Slide 8: three scenarios
 \begin{frame}{Three User Scenarios}
     \begin{center}
         \small
@@ -173,11 +173,11 @@
     \end{center}
 
     \vspace{0.5em}
-    \textbf{Hit rate over all tested users} (one split, $k = 20$):
+    \textbf{Hit rate over all tested users} ($k = 20$, mean of 5 splits):
     \begin{itemize}
-        \item Fewer reactions than the median: 0.478
-        \item More reactions than the median: 0.224
-        \item The difference is significant (Welch's t-test, $p < 0.001$)
+        \item Fewer reactions (up to the median): 0.465
+        \item More reactions (above the median): 0.249
+        \item Significant in all 5 splits (independent t-test, $p < 0.05$)
     \end{itemize}
 \end{frame}
 
