@@ -5,6 +5,7 @@ import pandas as pd
 import numpy as np
 from sklearn.neighbors import NearestNeighbors
 from src.baseline import baseline_popularity
+from scipy.sparse import csr_matrix
 
 #find neighbors
 def find_neighbors(model, user_id: str, recoded_table: pd.DataFrame) -> pd.Series:
@@ -23,7 +24,7 @@ def find_neighbors(model, user_id: str, recoded_table: pd.DataFrame) -> pd.Serie
     #saving k+1 neighbors with cosine simmilarities in pd.Series
     neighbours: pd.Series = pd.Series(similarities, index=neighbours_ids)
     #drop THE user
-    neighbours = neighbours.drop(user_id)
+    neighbours = neighbours.drop(user_id, errors="ignore")
     #keep similar taste and drop opposite ones
     neighbours = neighbours[neighbours > 0]
     #returns neighbors' ids(index) and their similarities
@@ -51,3 +52,39 @@ def recommender(model, user: str, k: int, recoded: pd.DataFrame, matrix_table: p
     top_scorers: pd.Series = sorted_jobs.head(top_jobs)
     top_job_names: list = top_scorers.index.tolist()
     return top_job_names
+
+def recommend_batch(
+    model: NearestNeighbors,
+    users: list[str],
+    k: int,
+    recoded: pd.DataFrame,
+    matrix_table: pd.DataFrame,
+    top_jobs: int,
+    popular_jobs: list[str],
+    min_similarity: float = 0.0,
+) -> dict[str, list[str]]:
+    query_sparse = csr_matrix(recoded.loc[users].to_numpy(dtype=np.float32))
+    distances, positions = model.kneighbors(query_sparse, n_neighbors=k + 1)
+    similarities: np.ndarray = 1.0 - distances
+
+    R: np.ndarray = recoded.to_numpy(dtype=np.float32)
+    unseen_mask: np.ndarray = matrix_table.loc[users].isna().to_numpy()
+    job_names: np.ndarray = recoded.columns.to_numpy()
+    user_to_pos: dict[str, int] = {u: idx for idx, u in enumerate(recoded.index)}
+
+    results: dict[str, list[str]] = {}
+    for i, user in enumerate(users):
+        mask = (positions[i] != user_to_pos[user]) & (similarities[i] > 0)
+        sims = similarities[i][mask]
+        if sims.size == 0 or sims.mean() < min_similarity:
+            results[user] = baseline_popularity(
+                popular_jobs, matrix_table, top_jobs, user
+            )
+            continue
+
+        scores = sims @ R[positions[i][mask]]
+        scores = np.where(unseen_mask[i], scores, -np.inf)
+        top_idx = np.argsort(-scores, kind="stable")[:top_jobs]
+        results[user] = job_names[top_idx].tolist()
+
+    return results

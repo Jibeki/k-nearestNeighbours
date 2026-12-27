@@ -67,3 +67,11 @@ python3 main.py u85 3
 ```
 
 A user who is not in the data gets the most popular jobs.
+
+## Last commit
+perf(knn): use positive exposure weighting and vectorize batch evaluation
+
+- Encode unliked interactions as 0.2 instead of -1 in preprocess.remove_nan()
+- Add recommend_batch() using csr_matrix, n_jobs=-1, and vectorized NumPy scoring
+- Invert seed and k loops in evaluate.py to avoid redundant data prep and model fitting
+- Guard self-removal with errors="ignore" in find_neighbors()
