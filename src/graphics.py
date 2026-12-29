@@ -15,8 +15,6 @@ def plot_hit_rates() -> None:
         errors.append(high - mean)
 
     popularity_mean: float = table["popularity"].mean()
-    max_val: float = max([m + e for m, e in zip(means, errors)] + [popularity_mean])
-    y_max: float = min(1.0, max_val * 1.10)
 
     plt.figure(figsize=(5, 3.5))
     plt.errorbar(k_neighbors, means, yerr=errors, marker="o", capsize=5, color="#0271BB", label="kNN")
@@ -24,7 +22,7 @@ def plot_hit_rates() -> None:
     plt.xlabel("Number of neighbours k")
     plt.ylabel("Hit rate at 3")
     plt.xticks(k_neighbors)
-    plt.ylim(0, y_max)
+    plt.ylim(0, 0.6)
     plt.legend()
     plt.tight_layout()
     plt.savefig("results/hit_rates.pdf")
