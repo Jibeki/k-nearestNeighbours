@@ -23,7 +23,7 @@ def find_neighbors(model, user_id: str, recoded_table: pd.DataFrame) -> pd.Serie
     #saving k+1 neighbors with cosine simmilarities in pd.Series
     neighbours: pd.Series = pd.Series(similarities, index=neighbours_ids)
     #drop THE user
-    neighbours = neighbours.drop(user_id, errors="ignore")
+    neighbours = neighbours.drop(user_id)
     #keep similar taste and drop opposite ones
     neighbours = neighbours[neighbours > 0]
     #returns neighbors' ids(index) and their similarities
