@@ -68,8 +68,8 @@ def main(argv: list[str]) -> int:
         #this user's real reactions in the test set: job name -> 1 or 0
     user_test: pd.DataFrame = test[test["userId"] == user]
     reactions: dict = dict(zip(user_test["jobName"], user_test["liked"]))
-    show_comparison(user, jobs_to_recommend, reactions, interactions)
     interactions: int = matrix_table.loc[user].notna().sum()
+    show_comparison(user, jobs_to_recommend, reactions, interactions)
 
     return 0
 

@@ -88,7 +88,7 @@ def cross_validate(seeds: list, top_jobs: int, k: int, n_users: int) -> tuple:
 
 if __name__ == "__main__":
     seeds: list = [1, 2, 3, 4, 5]
-    for k in [3, 4]:
+    for k in [5, 20, 30, 50, 100]:
         scores, pop_scores = cross_validate(seeds, 3, k, 500)
         table: pd.DataFrame = pd.DataFrame({"seed": seeds, "kNN": scores, "popularity": pop_scores})
         table.to_csv(f"results/scores_k{k}.csv", index=False)
